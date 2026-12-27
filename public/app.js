@@ -101,20 +101,25 @@
   }
 
   /* ---------------- 本机模型选择 ---------------- */
+  const CUSTOM_MODEL_OPTION = '__custom__';
+  const MODEL_ID_RE = /^[A-Za-z0-9][A-Za-z0-9._:\/@+-]{0,79}$/;
+  function isValidModelId(v) {
+    return MODEL_ID_RE.test(String(v ?? '').trim());
+  }
+
   function normalizeModelSelection(src) {
-    const ids = new Set((state.availableModels || []).map((m) => m.id));
     const s = src && typeof src === 'object' ? src : {};
     const pickFollow = (v) => {
       const x = String(v ?? '').trim();
       if (!x || x === 'inherit' || x === 'default') return 'inherit';
-      return ids.has(x) ? x : 'inherit';
+      return isValidModelId(x) ? x : 'inherit';
     };
     const pickOverride = (v) => {
       const x = String(v ?? '').trim();
       if (!x) return '';
       if (x === 'inherit') return 'inherit';
       if (x === 'default') return '';
-      return ids.has(x) ? x : '';
+      return isValidModelId(x) ? x : '';
     };
     const models = {
       orchestrator: pickFollow(s.orchestrator),
@@ -123,6 +128,33 @@
     };
     for (const u of state.units) models.agents[u.id] = pickOverride(s.agents?.[u.id]);
     return models;
+  }
+
+  function addCustomModel(id) {
+    const list = state.availableModels || [];
+    if (!list.some((m) => m.id === id)) {
+      state.availableModels = [...list, { id, name: id, custom: true }];
+    }
+    state.modelMeta = {
+      ...(state.modelMeta || {}),
+      ok: true,
+      models: state.availableModels,
+      note: `已配置可选模型 ${state.availableModels.length} 个（含自定义模型；“跟随当前会话模型”始终可用）`,
+    };
+  }
+
+  function askCustomModelId(prev = '') {
+    const cur = prev && prev !== 'inherit' && prev !== 'default' && prev !== CUSTOM_MODEL_OPTION ? prev : '';
+    const input = window.prompt('请输入模型 ID（需与当前 AI 助手支持的模型一致，例如 deepseek-v4.1-flash）：', cur);
+    if (input === null) return '';
+    const id = String(input).trim();
+    if (!id) return '';
+    if (!isValidModelId(id)) {
+      toast('模型 ID 只能包含字母、数字及 . _ : / @ + -，且以字母或数字开头', 'error', 4000);
+      return '';
+    }
+    addCustomModel(id);
+    return id;
   }
 
   function effectiveModelShort(value) {
@@ -140,13 +172,25 @@
     return effectiveModelShort(v);
   }
 
-  function modelOptions(selected) {
-    const sel = String(selected ?? '');
-    let html = `<option value="inherit" ${sel === 'inherit' ? 'selected' : ''}>${esc(effectiveModelShort('inherit'))}</option>`;
+  function modelOptionListHtml(sel) {
+    let html = '';
+    const known = new Set();
     for (const m of state.availableModels || []) {
+      known.add(m.id);
       const label = m.name && m.name !== m.id ? `${m.name} · ${m.id}` : m.id;
       html += `<option value="${esc(m.id)}" ${sel === m.id ? 'selected' : ''}>${esc(label)}</option>`;
     }
+    if (sel && sel !== 'inherit' && sel !== 'default' && sel !== CUSTOM_MODEL_OPTION && !known.has(sel)) {
+      html += `<option value="${esc(sel)}" selected>自定义 · ${esc(sel)}</option>`;
+    }
+    html += `<option value="${CUSTOM_MODEL_OPTION}">＋ 自定义模型 ID…</option>`;
+    return html;
+  }
+
+  function modelOptions(selected) {
+    const sel = String(selected ?? '');
+    let html = `<option value="inherit" ${sel === 'inherit' ? 'selected' : ''}>${esc(effectiveModelShort('inherit'))}</option>`;
+    html += modelOptionListHtml(sel);
     return html;
   }
 
@@ -161,11 +205,18 @@
     const sel = String(selected ?? '');
     let html = `<option value="" ${sel === '' ? 'selected' : ''}>${esc(moduleDefaultLabel())}</option>`;
     html += `<option value="inherit" ${sel === 'inherit' ? 'selected' : ''}>${esc(effectiveModelShort('inherit'))}</option>`;
-    for (const m of state.availableModels || []) {
-      const label = m.name && m.name !== m.id ? `${m.name} · ${m.id}` : m.id;
-      html += `<option value="${esc(m.id)}" ${sel === m.id ? 'selected' : ''}>${esc(label)}</option>`;
-    }
+    html += modelOptionListHtml(sel);
     return html;
+  }
+
+  function refreshModuleModelSelects() {
+    $$('#moduleCards select[data-model]').forEach((sel) => {
+      const id = sel.dataset.model;
+      const val = state.models.agents?.[id] || '';
+      sel.innerHTML = moduleModelOptions(val);
+      sel.value = val;
+      sel.classList.toggle('custom', val !== '');
+    });
   }
 
   function updateModelSummary() {
@@ -188,7 +239,7 @@
       const meta = state.modelMeta;
       if (!meta) note.textContent = '未获取到模型配置，仅支持“跟随当前会话模型”';
       else if (Array.isArray(meta.models) && meta.models.length) note.textContent = meta.note || `已读取可选模型 ${meta.models.length} 个`;
-      else note.textContent = meta.note || '未配置可选模型列表：仅支持“跟随当前会话模型”；可在 config/models.json 的 availableModels 中填写模型 ID';
+      else note.textContent = meta.note || '未配置可选模型列表：可点模型下拉框选择“自定义模型 ID…”手动输入，或在 config/models.json 的 availableModels 中填写模型 ID';
     }
     const ori = $('#m-orchestrator');
     const def = $('#m-defaultSubagent');
@@ -807,6 +858,22 @@
       if (t.matches('[data-model]')) {
         const id = t.dataset.model;
         if (!state.models.agents) state.models.agents = {};
+        if (t.value === CUSTOM_MODEL_OPTION) {
+          const prev = state.models.agents[id] || '';
+          const mid = askCustomModelId(prev);
+          if (!mid) {
+            t.innerHTML = moduleModelOptions(prev);
+            t.value = prev;
+            return;
+          }
+          state.models.agents[id] = mid;
+          t.innerHTML = moduleModelOptions(mid);
+          t.value = mid;
+          t.classList.toggle('custom', mid !== '');
+          renderModelsUi();
+          refreshModuleModelSelects();
+          return;
+        }
         state.models.agents[id] = t.value;
         t.classList.toggle('custom', t.value !== '');
         updateModelSummary();
@@ -1458,7 +1525,7 @@
         state.modelMeta = {
           ok: false,
           currentModel: data.localModels?.currentModel || '',
-          note: '未配置可选模型列表：仅支持“跟随当前会话模型”；可在 config/models.json 的 availableModels 中填写模型 ID',
+          note: '未配置可选模型列表：可点模型下拉框选择“自定义模型 ID…”手动输入，或在 config/models.json 的 availableModels 中填写模型 ID',
         };
       }
       state.modelDefaults = data.modelDefaults || null;
@@ -1498,10 +1565,36 @@
       $$('.step-item').forEach((b) => b.addEventListener('click', () => goTo(Number(b.dataset.step))));
       bindModuleEvents();
       $('#m-orchestrator').addEventListener('change', (e) => {
+        if (e.target.value === CUSTOM_MODEL_OPTION) {
+          const prev = state.models.orchestrator || 'inherit';
+          const mid = askCustomModelId(prev);
+          if (!mid) {
+            e.target.innerHTML = modelOptions(prev);
+            e.target.value = prev;
+            return;
+          }
+          state.models.orchestrator = mid;
+          renderModelsUi();
+          refreshModuleModelSelects();
+          return;
+        }
         state.models.orchestrator = e.target.value || 'inherit';
         updateModelSummary();
       });
       $('#m-defaultSubagent').addEventListener('change', (e) => {
+        if (e.target.value === CUSTOM_MODEL_OPTION) {
+          const prev = state.models.defaultSubagent || 'inherit';
+          const mid = askCustomModelId(prev);
+          if (!mid) {
+            e.target.innerHTML = modelOptions(prev);
+            e.target.value = prev;
+            return;
+          }
+          state.models.defaultSubagent = mid;
+          renderModelsUi();
+          refreshModuleModelSelects();
+          return;
+        }
         state.models.defaultSubagent = e.target.value || 'inherit';
         updateModelSummary();
         $$('#moduleCards select[data-model]').forEach((sel) => {

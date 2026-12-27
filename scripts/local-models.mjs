@@ -31,7 +31,7 @@ export function readLocalModels({ configFile = MODELS_CONFIG_FILE } = {}) {
     currentModel: '',
     models,
     note: models.length
-      ? `已从 config/models.json 读取可选模型 ${models.length} 个；未单独指定时跟随当前会话模型`
-      : '未配置可选模型列表：仅支持“跟随当前会话模型”；如需为板块指定模型，可在 config/models.json 的 availableModels 中填写模型 ID',
+      ? `已从 config/models.json 读取可选模型 ${models.length} 个；未单独指定时跟随当前会话模型；页面中也可选择“自定义模型 ID…”手动输入`
+      : '未配置可选模型列表：可在页面选择“自定义模型 ID…”手动输入，或在 config/models.json 的 availableModels 中填写模型 ID',
   };
 }

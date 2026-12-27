@@ -14,7 +14,7 @@ description: 对公授信调查报告撰写技能（通用版）。弹出本地�
 - **子智能体调用方式**：
   1. 若当前客户端提供子智能体工具（常见名 `Agent` / `Task` / `subagent`），优先用 `general-purpose`（或等效通用子智能体）类型运行：总控读取 `<skill>/references/agents/<agent>.md` 全文，连同完整任务书一起作为 prompt 传入。
   2. 若当前客户端不支持子智能体工具，则降级为**顺序撰写模式**：由主对话依次读取每个 `references/agents/<agent>.md` 作为角色提示词，按任务书逐个写入草稿文件（每批仍可按 4 个一组在单个回复中完成），其余流程、文件路径与校验不变。
-- **模型选择**：交互页面支持为总控/默认子智能体/每个板块选择模型，可选列表来自 `<skill>/config/models.json` 的 `availableModels`（通用配置，不读取任何客户端私有文件）；留空时全部使用“跟随当前会话模型（inherit）”。
+- **模型选择**：交互页面支持为总控/默认子智能体/每个板块选择模型，可选列表来自 `<skill>/config/models.json` 的 `availableModels`（通用配置，已内置常用模型，不读取任何客户端私有文件）；页面下拉框末尾有“＋ 自定义模型 ID…”可手动输入其他模型 ID；默认“跟随当前会话模型（inherit）”。
 
 ### 0.1 版本检查与自动更新（启动时执行一次）
 
@@ -34,7 +34,7 @@ node "<skill>/scripts/check-update.mjs"
   - `models.defaultSubagent`：`inherit` 或模型 ID。
   - `models.agents[模块ID]`：`""`（未单独指定，使用 `defaultSubagent`）｜`inherit`（跟随当前会话模型）｜模型 ID。
 - **派发时解析**：某模块传给子智能体的 `model` = `models.agents[模块ID]` 非空值 → 否则 `models.defaultSubagent` → 否则 `"inherit"`。若子智能体工具不支持 `model` 参数，忽略之并使用默认；若所选模型不可用导致报错，改用 `inherit` 重试一次并在汇报中说明。
-- 如需使用可选模型列表：编辑 `<skill>/config/models.json` 的 `availableModels`（例如 `["model-a","model-b"]` 或 `[{"id":"model-a","name":"模型 A"}]`），刷新交互页面即可。
+- 如需增删可选模型列表：编辑 `<skill>/config/models.json` 的 `availableModels`（例如 `["model-a","model-b"]` 或 `[{"id":"model-a","name":"模型 A"}]`），刷新交互页面即可；也可直接在页面模型下拉框选择“＋ 自定义模型 ID…”输入任意合法模型 ID（字母数字及 `. _ : / @ + -`），同样会写入任务包。
 
 ## 1. 文件与数据契约
 

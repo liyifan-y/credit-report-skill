@@ -442,10 +442,18 @@ function pickNative(kind, initialDir) {
 }
 
 /* ---------------- 模型分配 ---------------- */
+const MODEL_ID_RE = /^[A-Za-z0-9][A-Za-z0-9._:\/@+-]{0,79}$/;
+function isValidModelId(v, ids) {
+  const s = String(v ?? '').trim();
+  if (!s) return false;
+  if (ids && ids.has(s)) return true;
+  // 允许手动输入的自定义模型 ID（不在 config/models.json 列表中也可写入任务包）
+  return MODEL_ID_RE.test(s);
+}
 function normalizeModelOverride(v, ids) {
   const s = String(v ?? '').trim();
   if (!s || s === 'default' || s === 'inherit') return s === 'inherit' ? 'inherit' : '';
-  return ids.has(s) ? s : '';
+  return isValidModelId(s, ids) ? s : '';
 }
 function normalizeModelsInput(input, local) {
   const ids = new Set((local?.models || []).map((m) => m.id));
@@ -453,7 +461,7 @@ function normalizeModelsInput(input, local) {
   const pickFollow = (v) => {
     const s = String(v ?? '').trim();
     if (!s || s === 'inherit' || s === 'default') return 'inherit';
-    return ids.has(s) ? s : 'inherit';
+    return isValidModelId(s, ids) ? s : 'inherit';
   };
   const srcAgents = src.agents && typeof src.agents === 'object' ? src.agents : {};
   const agents = {};
