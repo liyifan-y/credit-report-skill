@@ -1,6 +1,6 @@
 {
   "enabled": true,
-  "repo": "liyifan/credit-report-skill",
+  "repo": "liyifan-y/credit-report-skill",
   "branch": "main",
   "autoUpdate": true,
   "note": "仓库地址为 GitHub 的 owner/repo。技能启动时运行 scripts/check-update.mjs，读取仓库中的 VERSION 与本地版本比较；若远程版本更新且 autoUpdate=true，则自动拉取覆盖技能文件（保留本地 config/models.json 的模型配置）。可用环境变量 CREDIT_REPORT_AUTO_UPDATE=0 或 --check 关闭自动更新。"
