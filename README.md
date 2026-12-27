@@ -41,6 +41,7 @@
 
 - 版本记录在 `VERSION`，仓库地址在 `config/update.json`。
 - 启动时总控执行 `node scripts/check-update.mjs`：远程版本更新且 `autoUpdate=true` 时自动拉取覆盖技能文件（保留 `config/models.json`）。
+- 网络适配：自动识别 Windows 系统代理与 `HTTPS_PROXY` 环境变量，版本文件按 `raw.githubusercontent.com` → `cdn.jsdelivr.net` → `api.github.com` 顺序回退；下载按 `git clone` → `codeload` ZIP → API tarball 回退，任一通道可用即可完成更新。
 - 手动命令：
   ```bash
   node scripts/check-update.mjs --check   # 仅检查
