@@ -1,0 +1,25 @@
+{
+  "version": 3,
+  "note": "可选模型配置（通用版，不依赖任何特定客户端）。availableModels 为本机助手可用的模型 ID 列表，可由用户自行填写；留空时页面仅提供“跟随当前会话模型（inherit）”。defaults 为新建任务的预填值，最终以交互页面选择写入任务包的 models 字段为准。",
+  "availableModels": [],
+  "orchestrator": "inherit",
+  "defaultSubagent": "inherit",
+  "agents": {
+    "sec01": "",
+    "sec02": "",
+    "sec03": "",
+    "sec04": "",
+    "sec05": "",
+    "sec06a": "",
+    "sec06b": "",
+    "sec07": "",
+    "sec08": "",
+    "sec09": "",
+    "sec10": "",
+    "sec11": "",
+    "sec12": "",
+    "sec13": "",
+    "sec14": "",
+    "sec15": ""
+  }
+}

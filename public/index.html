@@ -1,0 +1,496 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>对公授信调查报告 · 智能体工作台</title>
+  <link rel="stylesheet" href="/app.css">
+</head>
+<body>
+<div class="app" id="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">信</div>
+      <div class="brand-text">
+        <h1>对公授信调查报告</h1>
+        <p>智能体工作台 <span class="sep">·</span> 总控 × 分板块协同</p>
+      </div>
+    </div>
+    <div class="top-meta">
+      <span class="pill pill-quiet" id="modePill">新建任务</span>
+      <span class="pill pill-local" title="表单服务仅监听本机 127.0.0.1">本地表单服务</span>
+    </div>
+  </header>
+
+  <div class="edit-banner" id="editBanner" hidden>
+    <div>
+      <strong>正在修改已有任务</strong>
+      <span id="editBannerText"></span>
+    </div>
+  </div>
+
+  <nav class="stepper" id="stepper" aria-label="填写步骤">
+    <button type="button" class="step-item active" data-step="1">
+      <span class="step-no">1</span>
+      <span class="step-copy"><b>业务概况</b><small>交易结构与核心要素</small></span>
+    </button>
+    <span class="step-line" aria-hidden="true"></span>
+    <button type="button" class="step-item" data-step="2">
+      <span class="step-no">2</span>
+      <span class="step-copy"><b>材料与模板</b><small>指定路径并扫描确认</small></span>
+    </button>
+    <span class="step-line" aria-hidden="true"></span>
+    <button type="button" class="step-item" data-step="3">
+      <span class="step-no">3</span>
+      <span class="step-copy"><b>分板块撰写要求</b><small>逐模块查看与修改</small></span>
+    </button>
+    <span class="step-line" aria-hidden="true"></span>
+    <button type="button" class="step-item" data-step="4">
+      <span class="step-no">4</span>
+      <span class="step-copy"><b>确认并提交</b><small>生成任务包与目录</small></span>
+    </button>
+  </nav>
+
+  <main id="main">
+    <!-- STEP 1 -->
+    <section class="panel" data-panel="1">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">STEP 01 / 业务概况</span>
+          <h2>先确认这笔业务的基本面</h2>
+          <p>以下要素将作为全报告的统一口径，写入第 1、8、11、14、15 章，并用于判断担保、项目类等板块是否适用。带 <i class="req">*</i> 为必填。</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title-row">
+          <h3>业务性质与合作关系</h3>
+          <span class="hint">重组类业务请在“其他说明”中补充原债务安排</span>
+        </div>
+        <div class="form-grid">
+          <div class="field">
+            <label for="f-businessNature">业务性质 <i class="req">*</i></label>
+            <select id="f-businessNature" data-biz="businessNature">
+              <option value="">请选择</option>
+              <option>新发生</option>
+              <option>借新还旧</option>
+              <option>展期</option>
+              <option>资产重组</option>
+              <option>债务置换</option>
+              <option>其他</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="f-firstCooperation">是否首次与我行合作 <i class="req">*</i></label>
+            <select id="f-firstCooperation" data-biz="firstCooperation">
+              <option value="">请选择</option>
+              <option>是</option>
+              <option>否</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title-row">
+          <h3>申请人</h3>
+          <span class="hint">企业简称用于生成结果目录与文件名，请填规范简称</span>
+        </div>
+        <div class="form-grid">
+          <div class="field span-2">
+            <label for="f-companyName">企业名称（全称） <i class="req">*</i></label>
+            <input id="f-companyName" data-biz="companyName" type="text" placeholder="与营业执照一致的完整名称" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="f-companyShortName">企业简称 <i class="req">*</i></label>
+            <input id="f-companyShortName" data-biz="companyShortName" type="text" placeholder="例如：德宏物流集团" maxlength="30" autocomplete="off">
+            <small class="help">将用于目录名，如“德宏物流集团-20261221”。</small>
+          </div>
+          <div class="field">
+            <label for="f-loanType">申请贷款类型 <i class="req">*</i></label>
+            <select id="f-loanType" data-biz="loanType">
+              <option value="">请选择</option>
+              <option>流动资金贷款</option>
+              <option>房地产开发贷款</option>
+              <option>其他类项目贷款</option>
+              <option>其他</option>
+            </select>
+            <small class="help">项目类贷款自动启用第 9 章；流动资金贷款自动启用第 8 章流贷额度测算提示。</small>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title-row">
+          <h3>申请要素</h3>
+          <span class="hint">金额统一按“万元”录入，报告中将同时折算为元列示</span>
+        </div>
+        <div class="form-grid form-grid-3">
+          <div class="field">
+            <label for="f-amount">申请金额 <i class="req">*</i></label>
+            <div class="input-affix">
+              <input id="f-amount" data-biz="amount" type="number" min="0" step="0.01" placeholder="例如 29600">
+              <span>万元</span>
+            </div>
+          </div>
+          <div class="field">
+            <label for="f-currency">币种 <i class="req">*</i></label>
+            <select id="f-currency" data-biz="currency">
+              <option>人民币</option>
+              <option>美元</option>
+              <option>港币</option>
+              <option>欧元</option>
+              <option>其他</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>保证金比例（选填）</label>
+            <div class="input-affix">
+              <input id="f-marginRatio" data-biz="marginRatio" type="number" min="0" max="100" step="0.01" placeholder="如无填 0">
+              <span>%</span>
+            </div>
+          </div>
+          <div class="field span-3">
+            <label>期限 <i class="req">*</i></label>
+            <div class="inline-fields">
+              <input id="f-termValue" data-biz="termValue" type="number" min="0" step="1" placeholder="例如 240" aria-label="期限数值">
+              <select id="f-termUnit" data-biz="termUnit" aria-label="期限单位">
+                <option>月</option>
+                <option>年</option>
+                <option>日</option>
+              </select>
+              <span class="inline-note" id="termEcho">期限将同步用于报告结论与测算口径</span>
+            </div>
+          </div>
+          <div class="field span-3">
+            <label for="f-purpose">资金用途 <i class="req">*</i></label>
+            <textarea id="f-purpose" data-biz="purpose" rows="2" placeholder="按业务实际写明，例如：用于支付××项目经营权出让价款 / 偿还××合同项下借款人所欠债务 / 日常经营周转"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title-row">
+          <h3>利率、还款与担保</h3>
+          <span class="hint">本部分决定第 6、10、11、15 章的撰写口径</span>
+        </div>
+        <div class="form-grid">
+          <div class="field">
+            <label>利率执行方式 <i class="req">*</i></label>
+            <div class="pill-group" id="rateModeGroup" role="radiogroup" aria-label="利率执行方式">
+              <button type="button" class="pill-choice" data-value="固定利率" role="radio" aria-checked="false">固定利率</button>
+              <button type="button" class="pill-choice" data-value="浮动利率" role="radio" aria-checked="false">浮动利率</button>
+            </div>
+            <input type="hidden" id="f-rateMode" data-biz="rateMode">
+          </div>
+          <div class="field">
+            <label for="f-rateDetail">利率水平 <i class="req">*</i></label>
+            <input id="f-rateDetail" data-biz="rateDetail" type="text" placeholder="例如：固定年化 5.5% / 不低于放款当期对应期限 LPR+90BP，按年浮动">
+          </div>
+          <div class="field">
+            <label for="f-repaymentMethod">还款方式 <i class="req">*</i></label>
+            <input id="f-repaymentMethod" data-biz="repaymentMethod" type="text" placeholder="例如：按季付息，分次还本，每年还本不低于 2 次">
+          </div>
+          <div class="field">
+            <label>担保方式（可多选） <i class="req">*</i></label>
+            <div class="chip-group" id="guaranteeChips">
+              <label class="check-chip"><input type="checkbox" value="抵押"><span>抵押</span></label>
+              <label class="check-chip"><input type="checkbox" value="保证"><span>保证</span></label>
+              <label class="check-chip"><input type="checkbox" value="质押"><span>质押</span></label>
+              <label class="check-chip"><input type="checkbox" value="信用"><span>信用</span></label>
+              <label class="check-chip"><input type="checkbox" value="其他"><span>其他</span></label>
+            </div>
+          </div>
+          <div class="field span-2">
+            <label for="f-guaranteeDetail">担保安排说明 <i class="req">*</i></label>
+            <textarea id="f-guaranteeDetail" data-biz="guaranteeDetail" rows="2" placeholder="例如：由××集团有限公司提供连带责任保证担保；追加××名下不动产权证号××抵押"></textarea>
+            <small class="help">请写明保证人、抵押物/质押物或其他增信；材料未确定的写“待确认”。</small>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title-row">
+          <h3>立项、名单制管理与补充说明</h3>
+          <span class="hint">第 9 章项目情况、第 12 章前提条件将引用这两项状态</span>
+        </div>
+        <div class="form-grid">
+          <div class="field">
+            <label for="f-projectApproved">是否通过立项 <i class="req">*</i></label>
+            <select id="f-projectApproved" data-biz="projectApproved">
+              <option value="">请选择</option>
+              <option>是</option>
+              <option>否</option>
+              <option>不适用</option>
+              <option>待确认</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="f-midLongTermApproved">是否通过对公贷款中长期名单管理核准 <i class="req">*</i></label>
+            <select id="f-midLongTermApproved" data-biz="midLongTermApproved">
+              <option value="">请选择</option>
+              <option>是</option>
+              <option>否</option>
+              <option>不适用</option>
+              <option>待确认</option>
+            </select>
+          </div>
+          <div class="field span-2">
+            <label for="f-otherNotes">其他说明</label>
+            <textarea id="f-otherNotes" data-biz="otherNotes" rows="3" placeholder="例如：本笔为续办/追加/否决后复议及理由；原贷款为我行 2023 年审批的××万元，现余额××万元；其他需要总控特别关注的事项"></textarea>
+            <small class="help">选填。借新还旧、展期、重组类请写明原债务合同、余额及重组安排（如有）。</small>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel-actions">
+        <span class="autosave-note" id="step1Hint">填写完成后进入下一步，系统会检查必填项</span>
+        <div class="action-right">
+          <button type="button" class="btn btn-outline demo-btn" id="btnDemoBusiness" title="填入一组虚构的演示业务数据，方便教学演示">填入演示示例</button>
+          <button type="button" class="btn btn-primary" data-next="2">下一步：材料与模板 <span aria-hidden="true">→</span></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 2 -->
+    <section class="panel" data-panel="2" hidden>
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">STEP 02 / 材料与模板</span>
+          <h2>选择客户材料和调查报告模板</h2>
+          <p>点击“选择文件夹/选择模板”会弹出文件夹选择窗口，无需手动输入路径；模板为选填，不选择时自动使用技能内置模板。扫描只读取目录与文件名，不会修改您的原始材料。</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="path-grid">
+          <div class="field">
+            <label for="f-materialRoot">客户材料文件夹 <i class="req">*</i></label>
+            <div class="path-input-row">
+              <input id="f-materialRoot" type="text" placeholder="点击“选择文件夹”在弹出的窗口中选取，或直接粘贴路径" autocomplete="off" spellcheck="false">
+              <button type="button" class="btn btn-outline btn-pick" id="btnPickMaterial">选择文件夹</button>
+              <button type="button" class="btn btn-primary" id="btnScan">扫描检查</button>
+            </div>
+            <small class="help">请选择包含“1.借款人基础材料 / 2.担保、抵押材料 / 3.内部材料”的文件夹；若外层多套一层目录，系统会自动识别。</small>
+          </div>
+          <div class="field">
+            <label for="f-templatePath">调查报告模板（.docx，选填）</label>
+            <div class="path-input-row">
+              <input id="f-templatePath" type="text" placeholder="不选择则使用技能内置模板" autocomplete="off" spellcheck="false">
+              <button type="button" class="btn btn-outline btn-pick" id="btnPickTemplate">选择模板</button>
+              <button type="button" class="btn btn-ghost btn-clear" id="btnClearTemplate" title="清除已选模板，改用内置模板">改用内置模板</button>
+            </div>
+            <small class="help">选填。不选择时自动使用技能内置模板（templates/模版.docx），结构一致；选择外部模板时仅只读复制到工作底稿，不会改写原文件。</small>
+          </div>
+        </div>
+        <div class="path-tools">
+          <div class="path-tools-left">
+            <button type="button" class="btn btn-outline btn-sm demo-btn" id="btnDemoMaterialPack" title="生成虚构演示客户材料并自动填入、扫描">一键准备演示材料</button>
+            <span class="hint">演示材料位于工作区“演示素材/演示客户材料”，全部为虚构数据</span>
+          </div>
+          <span class="scan-state" id="scanState"><span class="dot dot-muted"></span>尚未扫描</span>
+        </div>
+      </div>
+
+      <div class="card pack-card" id="packCard">
+        <div class="card-title-row">
+          <h3>空白客户材料文件夹包</h3>
+          <span class="hint" id="packInfo">按标准清单 74 个文件夹生成，方便转交他人或整理客户材料</span>
+        </div>
+        <p class="pack-desc">还没有现成的客户材料文件夹？可下载按标准清单建好的空白文件夹包（含“1.借款人基础材料 / 2.担保、抵押材料 / 3.内部材料”及全部子文件夹），解压后把客户材料按目录放入；也可以直接在本机一键创建文件夹包。</p>
+        <div class="pack-row">
+          <button type="button" class="btn btn-outline" id="btnDownloadPack">下载空白文件夹包（ZIP）</button>
+          <span class="hint" id="packDownloadNote">下载后可发给客户经理或同事，解压即用，不含任何客户数据。</span>
+        </div>
+        <div class="pack-row">
+          <label class="pack-label" for="f-packDest">本机创建到</label>
+          <input id="f-packDest" type="text" placeholder="点击“选择位置”在弹出的窗口中选择，或直接粘贴路径" autocomplete="off" spellcheck="false">
+          <button type="button" class="btn btn-outline" id="btnPickPackDest">选择位置</button>
+          <button type="button" class="btn btn-outline" id="btnMakeFolders">一键创建 74 个文件夹</button>
+        </div>
+        <p class="hint pack-status" id="packStatus">只新建缺失的文件夹，不会覆盖或删除目标目录中已有文件；创建成功后会自动填入上方“客户材料文件夹”。</p>
+      </div>
+
+      <div id="scanEmpty" class="empty-state card">
+        <div class="empty-icon" aria-hidden="true">⌕</div>
+        <h3>还没有扫描材料文件夹</h3>
+        <p>填写路径后点击“扫描检查”。系统会识别全部材料，核对各板块的“主要参考方向”文件夹是否存在、是否为空，并把缺失项带到确认步骤。</p>
+      </div>
+
+      <div id="scanResult" hidden>
+        <div class="stat-grid" id="scanStats"></div>
+
+        <div class="card" id="templateCard"></div>
+
+        <div class="card">
+          <div class="card-title-row">
+            <h3>主要参考文件夹核对</h3>
+            <span class="hint">只表示主要取数方向；其他文件夹材料同样会被通盘考虑</span>
+          </div>
+          <div id="folderChecks" class="folder-check-list"></div>
+          <div class="legend-row">
+            <span><i class="dot dot-ok"></i>有材料</span>
+            <span><i class="dot dot-warn"></i>文件夹为空</span>
+            <span><i class="dot dot-miss"></i>文件夹缺失</span>
+            <span><i class="dot dot-muted"></i>不在标准清单（仍会纳入）</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <details class="inventory" id="inventoryDetails">
+            <summary>
+              <div>
+                <h3>全部材料清单</h3>
+                <span class="hint" id="inventoryHint"></span>
+              </div>
+              <span class="summary-action">展开查看</span>
+            </summary>
+            <div id="inventoryList" class="inventory-list"></div>
+          </details>
+        </div>
+      </div>
+
+      <div class="panel-actions">
+        <button type="button" class="btn btn-ghost" data-prev="1"><span aria-hidden="true">←</span> 上一步</button>
+        <div class="action-right">
+          <span class="autosave-note" id="step2Hint">路径变更后需重新扫描</span>
+          <button type="button" class="btn btn-primary" data-next="3">下一步：分板块撰写要求 <span aria-hidden="true">→</span></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- STEP 3 -->
+    <section class="panel" data-panel="3" hidden>
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">STEP 03 / 分板块撰写要求</span>
+          <h2>每个板块写什么，由你确认</h2>
+          <p>以下要求已按模板红色批注和示例整理为默认值。你可以逐模块修改、恢复默认，或停用不需要的板块；修改后的要求将作为子智能体的最终写作依据。</p>
+        </div>
+      </div>
+
+      <div class="card model-config" id="modelConfigCard">
+        <div class="card-title-row">
+          <h3>模型配置（可选）</h3>
+          <span class="hint" id="modelSourceNote">正在读取模型配置…</span>
+        </div>
+        <div class="model-grid">
+          <div class="field">
+            <label for="m-orchestrator">总控模型（记录值）</label>
+            <select id="m-orchestrator" aria-label="总控模型（记录值）"></select>
+            <small class="help">总控智能体运行在当前对话中，实际模型仍由对话底部模型选择器决定；此处选择会写入任务包与《模型分配.md》，供总控派发前核对。</small>
+          </div>
+          <div class="field">
+            <label for="m-defaultSubagent">默认子智能体模型</label>
+            <select id="m-defaultSubagent" aria-label="默认子智能体模型"></select>
+            <small class="help">未单独指定模型的板块子智能体统一使用此模型；“跟随总控”即沿用当前对话模型，适合先跑通流程。</small>
+          </div>
+        </div>
+        <div class="model-actions">
+          <button type="button" class="text-btn" id="btnApplyDefaultToAll">全部板块跟随默认子智能体模型</button>
+          <button type="button" class="text-btn" id="btnResetModels">全部恢复跟随总控</button>
+          <span class="hint" id="modelSummary"></span>
+        </div>
+        <p class="hint model-note">模型分配只决定之后派发的子智能体用哪个模型，不会单独触发草稿重跑；修改数据后如需用新模型重写，请在“确认并提交”勾选“全量重跑”。</p>
+      </div>
+
+      <div class="module-toolbar card">
+        <div class="toolbar-left">
+          <span class="count-badge" id="enabledCount">已启用 0 / 0</span>
+          <span class="toolbar-note" id="applicabilityNote"></span>
+        </div>
+        <div class="toolbar-right">
+          <button type="button" class="text-btn demo-link" id="btnDemoAllModules" title="为所有板块一键填入演示用示例要求">全部填入示例</button>
+          <button type="button" class="text-btn" id="btnAutoModules">按业务要素恢复自动适用</button>
+          <button type="button" class="text-btn" id="btnExpandAll">展开全部要求</button>
+          <button type="button" class="text-btn" id="btnCollapseAll">收起全部</button>
+        </div>
+      </div>
+
+      <div class="step3-callout" id="step3Callout" hidden></div>
+      <div id="moduleCards" class="module-list"></div>
+
+      <div class="panel-actions">
+        <button type="button" class="btn btn-ghost" data-prev="2"><span aria-hidden="true">←</span> 上一步</button>
+        <button type="button" class="btn btn-primary" data-next="4">下一步：确认并提交 <span aria-hidden="true">→</span></button>
+      </div>
+    </section>
+
+    <!-- STEP 4 -->
+    <section class="panel" data-panel="4" hidden>
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">STEP 04 / 确认并提交</span>
+          <h2>核对任务，创建输出与工作底稿目录</h2>
+          <p>提交后，系统会在工作区自动创建“输出结果”和“工作底稿”目录，并把任务交给总控智能体撰写。带缺口的事项需在这里逐项确认。</p>
+        </div>
+      </div>
+
+      <div class="review-layout">
+        <div class="review-main">
+          <div class="card" id="reviewBusiness"></div>
+          <div class="card" id="reviewPaths"></div>
+          <div class="card" id="reviewModules"></div>
+          <div class="card" id="reviewModels"></div>
+        </div>
+        <aside class="review-side">
+          <div class="card submit-card">
+            <h3>提交后将自动创建</h3>
+            <div class="dir-preview">
+              <div class="dir-row"><span class="dir-tag output">输出</span><code id="previewOut">输出结果/…</code></div>
+              <div class="dir-row"><span class="dir-tag work">底稿</span><code id="previewWork">工作底稿/…</code></div>
+            </div>
+            <ul class="submit-points">
+              <li>输出结果目录存放最终 Word / Markdown 报告及测算附件</li>
+              <li>工作底稿目录存放任务包、材料清单、各板块草稿、质检报告</li>
+              <li>原始客户材料和模板不会被修改</li>
+              <li>未取得材料依据的内容保留【待补充】标记，不编造</li>
+            </ul>
+            <label class="force-rerun" id="forceRerunWrap" hidden>
+              <input type="checkbox" id="forceAll">
+              <span>本次修改后全量重跑所有已启用板块</span>
+            </label>
+            <button type="button" class="btn btn-primary btn-block btn-lg" id="btnSubmit">创建任务并提交</button>
+            <p class="submit-footnote" id="submitFootnote">提交后本页面会显示任务编号；请回到 AI 助手对话查看进度。</p>
+          </div>
+        </aside>
+      </div>
+
+      <div id="confirmWarnings" class="confirm-zone" hidden></div>
+      <div class="panel-actions">
+        <button type="button" class="btn btn-ghost" data-prev="3"><span aria-hidden="true">←</span> 返回检查撰写要求</button>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="modal-mask" id="pickerMask" hidden>
+  <div class="modal picker-modal" role="dialog" aria-modal="true" aria-labelledby="pickerTitle">
+    <div class="modal-head">
+      <div>
+        <h3 id="pickerTitle">选择文件夹</h3>
+        <p class="hint" id="pickerSubtitle">点击文件夹进入；可直接选择当前所在文件夹</p>
+      </div>
+      <button type="button" class="modal-close" id="pickerClose" aria-label="关闭">×</button>
+    </div>
+    <div class="picker-bar">
+      <button type="button" class="btn btn-outline btn-sm" id="pickerUp">↑ 上一级</button>
+      <div class="picker-path" id="pickerPath" title="当前路径"></div>
+      <button type="button" class="btn btn-outline btn-sm" id="pickerNative" title="调用操作系统自带的选择窗口">系统选择框</button>
+    </div>
+    <div class="picker-quick" id="pickerQuick"></div>
+    <div class="picker-list" id="pickerList" tabindex="0"></div>
+    <div class="picker-foot">
+      <span class="hint" id="pickerHint"></span>
+      <div class="picker-actions">
+        <button type="button" class="btn btn-ghost" id="pickerCancel">取消</button>
+        <button type="button" class="btn btn-primary" id="pickerConfirm">选择当前文件夹</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
+<script src="/app.js"></script>
+</body>
+</html>
